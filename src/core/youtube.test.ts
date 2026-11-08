@@ -37,8 +37,18 @@ describe('parseId: formatos de video del README', () => {
         ['página de playlist (no es un video)', `https://www.youtube.com/playlist?list=${LIST}`],
         ['watch sin v=', 'https://www.youtube.com/watch'],
         ['v= con largo incorrecto', 'https://www.youtube.com/watch?v=abc'],
+        ['enlace corto con un ID de largo incorrecto', 'https://youtu.be/abc'],
+        ['enlace corto sin ID (youtu.be/watch?v=…)', `https://youtu.be/watch?v=${ID}`],
+        ['enlace corto con texto pegado al ID', `https://youtu.be/${ID}extra`],
+        ['shorts con texto pegado al ID', `https://www.youtube.com/shorts/${ID}extra`],
+        ['un dominio que solo termina en youtube.com', `https://notyoutube.com/watch?v=${ID}`],
+        ['un dominio parecido', `https://evil-youtube.com/shorts/${ID}`],
     ])('rechaza %s', (_name, link) => {
         expect(parseId(link)).toBeNull()
+    })
+
+    it('acepta el enlace corto con barra final', () => {
+        expect(parseId(`https://youtu.be/${ID}/`)).toBe(ID)
     })
 })
 
@@ -103,6 +113,12 @@ describe('resolveLinks', () => {
     it('respeta el orden y separa por espacios, comas o saltos de línea', async () => {
         const r = await resolveLinks(`https://youtu.be/${ID},https://www.youtube.com/playlist?list=${LIST}\nccccccccccc`)
         expect(r.ids).toEqual([ID, 'aaaaaaaaaaa', 'bbbbbbbbbbb', 'ccccccccccc'])
+    })
+
+    it('un enlace corto con un ID inválido cuenta como no reconocido, no como canción', async () => {
+        const r = await resolveLinks('https://youtu.be/abc')
+        expect(r.ids).toEqual([])
+        expect(r.bad).toBe(1)
     })
 
     it('cuenta los enlaces no reconocidos y las playlists que no se pudieron leer', async () => {

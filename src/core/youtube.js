@@ -1,17 +1,26 @@
 // Lo que habla con YouTube fuera del reproductor principal: enlaces, playlists y títulos
 
+const VIDEO_ID = /^[\w-]{11}$/
+
+// Solo dominios de YouTube: comparar con endsWith('youtube.com') también aceptaría "notyoutube.com"
+const isYouTubeHost = (host) => host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'youtube-nocookie.com'
+
 export function parseId(raw) {
     const s = raw.trim()
     if (!s) return null
-    if (/^[\w-]{11}$/.test(s)) return s
+    if (VIDEO_ID.test(s)) return s
     try {
         const u = new URL(s)
         const host = u.hostname.replace(/^(www|m|music)\./, '')
-        if (host === 'youtu.be') return u.pathname.slice(1, 12) || null
-        if (host.endsWith('youtube.com') || host.endsWith('youtube-nocookie.com')) {
+        // El ID siempre se valida completo: recortarlo dejaba pasar textos como "abc" o "watch"
+        if (host === 'youtu.be') {
+            const id = u.pathname.split('/')[1]
+            return VIDEO_ID.test(id) ? id : null
+        }
+        if (isYouTubeHost(host)) {
             const v = u.searchParams.get('v')
-            if (v && /^[\w-]{11}$/.test(v)) return v
-            const m = u.pathname.match(/^\/(shorts|embed|live|v)\/([\w-]{11})/)
+            if (v && VIDEO_ID.test(v)) return v
+            const m = u.pathname.match(/^\/(shorts|embed|live|v)\/([\w-]{11})(?:\/|$)/)
             if (m) return m[2]
         }
     } catch (e) { }
