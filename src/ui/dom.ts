@@ -1,14 +1,26 @@
 // Utilidades de DOM y formato que comparten las vistas
 
-export const $ = (id) => document.getElementById(id)
+import type { LinkResult } from '../types.js'
 
-export const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
-export const short = (s, n = 40) => s.length > n ? s.slice(0, n - 1) + '…' : s
-export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
-export const thumb = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`
+// Elemento por id, con su tipo (por ejemplo $<HTMLInputElement>('vol')).
+// Todos los que usa Rola están en index.html; si falta uno es un error de código, no del usuario
+export function $<T extends Element = HTMLElement>(id: string): T {
+    const el = document.getElementById(id)
+    if (!el) throw new Error(`Falta el elemento #${id} en index.html`)
+    return el as Element as T
+}
+
+// Elemento donde ocurrió un evento (los listeners de Rola siempre están sobre elementos)
+export const target = (e: Event) => e.target as HTMLElement
+
+const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
+export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ENTITIES[c])
+export const short = (s: string, n = 40) => s.length > n ? s.slice(0, n - 1) + '…' : s
+export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+export const thumb = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`
 
 // Notas sobre los enlaces que no se pudieron usar (resultado de resolveLinks)
-export function linkNotes({ capped, badLists, bad }) {
+export function linkNotes({ capped, badLists, bad }: Pick<LinkResult, 'capped' | 'badLists' | 'bad'>) {
     let m = ''
     if (capped) m += ' YouTube solo permite leer los primeros 200 videos de una playlist.'
     if (badLists) m += ` No se pudo leer ${badLists > 1 ? badLists + ' playlists' : 'la playlist'} (puede ser privada).`
@@ -17,12 +29,13 @@ export function linkNotes({ capped, badLists, bad }) {
 }
 
 // Pinta la parte recorrida de una barra (progreso o volumen)
-export const fill = (el) => el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min)) * 100 + '%')
+export const fill = (el: HTMLInputElement) =>
+    el.style.setProperty('--p', ((Number(el.value) - Number(el.min)) / (Number(el.max) - Number(el.min))) * 100 + '%')
 
-export const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') }
+export const fmt = (s: number) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') }
 
 const rtf = new Intl.RelativeTimeFormat('es', { numeric: 'auto' })
-export function since(t) {
+export function since(t: number) {
     const s = (Date.now() - t) / 1000
     if (s < 60) return 'hace un momento'
     if (s < 3600) return rtf.format(-Math.floor(s / 60), 'minute')
@@ -42,4 +55,4 @@ export const PATH = {
     playlist: 'M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z',
     playlistAdd: 'M14 10H3v2h11v-2zm0-4H3v2h11V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM3 16h7v-2H3v2z',
 }
-export const svg = (d, cls = 'size-4') => `<svg viewBox="0 0 24 24" class="${cls} fill-current" aria-hidden="true"><path d="${d}"/></svg>`
+export const svg = (d: string, cls = 'size-4') => `<svg viewBox="0 0 24 24" class="${cls} fill-current" aria-hidden="true"><path d="${d}"/></svg>`

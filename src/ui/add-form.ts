@@ -7,7 +7,9 @@ import { newItem, commitSoon } from '../core/state.js'
 import { parseId, parseList, resolveLinks, queueTitle } from '../core/youtube.js'
 import { append } from '../core/queue.js'
 
-async function add(text) {
+const field = () => $<HTMLTextAreaElement>('links')
+
+async function add(text: string) {
     const r = await resolveLinks(text, () => flash('Cargando playlist…'))
     const items = r.ids.map((id) => newItem(id))
     items.forEach((it) => queueTitle(it, commitSoon))
@@ -23,18 +25,18 @@ export function init() {
     // Placeholder corto en pantallas angostas para que no se corte
     const wide = matchMedia('(min-width: 640px)')
     const setPlaceholder = () => {
-        $('links').placeholder = wide.matches ? 'Pega enlaces de videos o playlists de YouTube y presiona Enter' : 'Enlaces de YouTube'
+        field().placeholder = wide.matches ? 'Pega enlaces de videos o playlists de YouTube y presiona Enter' : 'Enlaces de YouTube'
     }
     wide.addEventListener('change', setPlaceholder)
     setPlaceholder()
 
-    $('addForm').addEventListener('submit', (e) => { e.preventDefault(); add($('links').value); $('links').value = '' })
-    $('links').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('addForm').requestSubmit() }
+    $('addForm').addEventListener('submit', (e) => { e.preventDefault(); add(field().value); field().value = '' })
+    field().addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $<HTMLFormElement>('addForm').requestSubmit() }
     })
-    $('links').addEventListener('paste', () => setTimeout(() => {
+    field().addEventListener('paste', () => setTimeout(() => {
         // Si todo lo pegado son enlaces válidos, se agregan de inmediato
-        const v = $('links').value
-        if (v.trim() && v.split(/\s+/).filter(Boolean).every((p) => parseList(p) || parseId(p))) { add(v); $('links').value = '' }
+        const v = field().value
+        if (v.trim() && v.split(/\s+/).filter(Boolean).every((p) => parseList(p) || parseId(p))) { add(v); field().value = '' }
     }, 0))
 }

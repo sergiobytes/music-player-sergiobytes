@@ -1,8 +1,16 @@
 // Temas de color y su menú
 
-import { $, PATH, svg } from './dom.js'
+import { $, target, PATH, svg } from './dom.js'
 
-const THEMES = [
+interface Theme {
+    id: string
+    name: string
+    dark: boolean
+    // Fondo y los dos colores de acento, para la muestra del menú
+    colors: [string, string, string]
+}
+
+const THEMES: Theme[] = [
     { id: 'atardecer', name: 'Atardecer', dark: true, colors: ['#121214', '#ff7a45', '#ffb347'] },
     { id: 'medianoche', name: 'Medianoche', dark: true, colors: ['#0d1020', '#7c8cff', '#c084fc'] },
     { id: 'bosque', name: 'Bosque', dark: true, colors: ['#0f1512', '#4fd1a5', '#c6e86b'] },
@@ -19,7 +27,7 @@ const THEMES = [
 // El tema guardado se aplica antes en index.html para evitar el parpadeo; esta clave debe coincidir
 const THEME_KEY = 'rola-theme'
 
-function apply(id) {
+function apply(id: string) {
     document.documentElement.dataset.theme = id
     try { localStorage.setItem(THEME_KEY, id) } catch (e) { }
     renderMenu()
@@ -29,8 +37,9 @@ function renderMenu() {
     const current = document.documentElement.dataset.theme
     // Color de la barra del navegador en móviles
     const theme = THEMES.find((t) => t.id === current)
-    if (theme) document.querySelector('meta[name="theme-color"]').content = theme.colors[0]
-    const item = (t) => `
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (theme && meta) meta.content = theme.colors[0]
+    const item = (t: Theme) => `
     <button type="button" role="menuitemradio" aria-checked="${t.id === current}" data-theme-id="${t.id}"
       class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-left text-sm transition hover:bg-panel2 ${t.id === current ? 'bg-panel2/60 text-accent font-semibold' : 'text-fg'}">
       <span class="flex overflow-hidden rounded-md ring-1 ring-line">
@@ -39,13 +48,13 @@ function renderMenu() {
       <span class="flex-1">${t.name}</span>
       ${t.id === current ? svg(PATH.check) : ''}
     </button>`
-    const group = (label, list) => `
+    const group = (label: string, list: Theme[]) => `
     <div role="presentation" class="px-2.5 pt-2.5 pb-1 text-[11px] font-semibold tracking-[0.18em] text-muted uppercase">${label}</div>
     ${list.map(item).join('')}`
     $('themeMenu').innerHTML = group('Oscuros', THEMES.filter((t) => t.dark)) + group('Claros', THEMES.filter((t) => !t.dark))
 }
 
-function toggleMenu(open) {
+function toggleMenu(open?: boolean) {
     const menu = $('themeMenu')
     const show = open ?? menu.classList.contains('hidden')
     menu.classList.toggle('hidden', !show)
@@ -55,10 +64,10 @@ function toggleMenu(open) {
 export function init() {
     $('themeBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleMenu() })
     $('themeMenu').addEventListener('click', (e) => {
-        const b = e.target.closest('[data-theme-id]')
-        if (b) { apply(b.dataset.themeId); toggleMenu(false) }
+        const id = target(e).closest<HTMLElement>('[data-theme-id]')?.dataset.themeId
+        if (id) { apply(id); toggleMenu(false) }
     })
-    document.addEventListener('click', (e) => { if (!e.target.closest('#themeMenu')) toggleMenu(false) })
+    document.addEventListener('click', (e) => { if (!target(e).closest('#themeMenu')) toggleMenu(false) })
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleMenu(false) })
     renderMenu()
 }

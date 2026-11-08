@@ -1,6 +1,7 @@
 // Pestaña "Playlists": la lista de playlists y la vista de una playlist abierta
 
-import { $, esc, plural, thumb, since, PATH, svg } from './dom.js'
+import type { Playlist } from '../types.js'
+import { $, target, esc, plural, thumb, since, PATH, svg } from './dom.js'
 import { flash } from './toast.js'
 import { isTab, openedPlaylist, openPlaylist, setTab } from './tabs.js'
 import { notify } from '../core/state.js'
@@ -8,7 +9,7 @@ import { playlists, find, exportData, importData } from '../core/playlists.js'
 import { STORAGE_ERROR, songs, createPlaylist, play, addToQueue, edit, addLinks, removeSong } from './playlist-actions.js'
 
 // Portada: mosaico con las primeras cuatro canciones, la primera si tiene menos, o un ícono si está vacía
-function cover(p) {
+function cover(p: Playlist) {
     const ids = [...new Set(p.items.map((it) => it.id))].slice(0, 4)
     if (!ids.length) return `<span class="grid aspect-video place-items-center rounded-md bg-panel2 text-muted">${svg(PATH.playlist, 'size-6')}</span>`
     if (ids.length < 4) return `<img src="${thumb(ids[0])}" alt="" loading="lazy" class="aspect-video w-full rounded-md bg-panel2 object-cover">`
@@ -18,11 +19,14 @@ function cover(p) {
 
 const current = () => find(openedPlaylist())
 
+// Ejecuta una acción sobre la playlist abierta (los botones del detalle solo existen con una abierta)
+const withCurrent = (fn: (p: Playlist) => void) => () => { const p = current(); if (p) fn(p) }
+
 export function render() {
     const n = playlists.length
     const p = current()
     const onList = isTab('playlists') && !p
-    $('playlistsCount').textContent = n || ''
+    $('playlistsCount').textContent = n ? String(n) : ''
     // Sin playlists, las acciones están en el mensaje de lista vacía
     for (const id of ['plCreateBtn', 'plImportBtn', 'plExportBtn']) $(id).classList.toggle('hidden', !onList || !n)
     $('plListView').hidden = !!p
@@ -48,13 +52,13 @@ function renderList() {
     </li>`).join('')
 }
 
-function renderDetail(p) {
+function renderDetail(p: Playlist) {
     const n = p.items.length
     $('plDetailCover').innerHTML = cover(p)
     $('plDetailName').textContent = p.name
     $('plDetailMeta').textContent = `${songs(n)} · actualizada ${since(p.updated)}`
-    $('plDetailPlay').disabled = !n
-    $('plDetailAppend').disabled = !n
+    $<HTMLButtonElement>('plDetailPlay').disabled = !n
+    $<HTMLButtonElement>('plDetailAppend').disabled = !n
     $('plSongsEmpty').classList.toggle('hidden', n > 0)
     $('plSongs').innerHTML = p.items.map((it, i) => `
     <li data-s="${i}" tabindex="0" title="Reproducir la playlist desde aquí"
@@ -83,7 +87,7 @@ function exportAll() {
     flash(`Se exportaron ${plural(playlists.length, 'playlist', 'playlists')}. Guarda el archivo como respaldo.`)
 }
 
-async function importFile(file) {
+async function importFile(file: File) {
     try {
         const { added, skipped } = importData(JSON.parse(await file.text()))
         notify()
@@ -91,54 +95,57 @@ async function importFile(file) {
         const dup = skipped ? ` ${skipped === 1 ? '1 ya existía' : skipped + ' ya existían'}.` : ''
         flash(`Se importaron ${plural(added, 'playlist', 'playlists')}.${dup}`)
     } catch (e) {
-        flash(e.message === 'storage' ? STORAGE_ERROR : 'El archivo no es un respaldo válido de Rola.')
+        flash(e instanceof Error && e.message === 'storage' ? STORAGE_ERROR : 'El archivo no es un respaldo válido de Rola.')
     }
 }
 
 function bindList() {
     $('playlistsList').addEventListener('click', (e) => {
-        const li = e.target.closest('[data-p]')
-        if (!li) return
-        const p = find(li.dataset.p)
-        const b = e.target.closest('[data-act]')
+        const p = find(target(e).closest<HTMLElement>('[data-p]')?.dataset.p)
+        if (!p) return
+        const b = target(e).closest<HTMLElement>('[data-act]')
         if (!b) openPlaylist(p.id)
         else if (b.dataset.act === 'play') play(p)
         else addToQueue(p)
     })
     $('playlistsList').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && e.target.matches('[data-p]')) openPlaylist(e.target.dataset.p)
+        const el = target(e)
+        if (e.key === 'Enter' && el.matches('[data-p]')) openPlaylist(el.dataset.p!)
     })
     for (const id of ['plCreateBtn', 'plEmptyCreate']) $(id).addEventListener('click', createPlaylist)
     $('plExportBtn').addEventListener('click', exportAll)
-    for (const id of ['plImportBtn', 'plEmptyRestore']) $(id).addEventListener('click', () => $('plFile').click())
-    $('plFile').addEventListener('change', () => {
-        const file = $('plFile').files[0]
+    const fileInput = $<HTMLInputElement>('plFile')
+    for (const id of ['plImportBtn', 'plEmptyRestore']) $(id).addEventListener('click', () => fileInput.click())
+    fileInput.addEventListener('change', () => {
+        const file = fileInput.files?.[0]
         // Se limpia para poder volver a elegir el mismo archivo
-        $('plFile').value = ''
+        fileInput.value = ''
         if (file) importFile(file)
     })
 }
 
 function bindDetail() {
     $('plBack').addEventListener('click', () => setTab('playlists'))
-    $('plDetailPlay').addEventListener('click', () => play(current()))
-    $('plDetailAppend').addEventListener('click', () => addToQueue(current()))
-    $('plDetailEdit').addEventListener('click', () => edit(current()))
+    $('plDetailPlay').addEventListener('click', withCurrent((p) => play(p)))
+    $('plDetailAppend').addEventListener('click', withCurrent(addToQueue))
+    $('plDetailEdit').addEventListener('click', withCurrent(edit))
     $('plAddForm').addEventListener('submit', (e) => {
         e.preventDefault()
-        const text = $('plAddLinks').value
+        const input = $<HTMLInputElement>('plAddLinks')
+        const text = input.value
         if (!text.trim()) return
-        $('plAddLinks').value = ''
-        addLinks(current(), text)
+        input.value = ''
+        withCurrent((p) => addLinks(p, text))()
     })
     $('plSongs').addEventListener('click', (e) => {
-        const rm = e.target.closest('[data-rm-song]')
-        if (rm) { removeSong(current(), +rm.dataset.rmSong); return }
-        const li = e.target.closest('[data-s]')
-        if (li) play(current(), +li.dataset.s)
+        const rm = target(e).closest<HTMLElement>('[data-rm-song]')
+        if (rm) { withCurrent((p) => removeSong(p, +rm.dataset.rmSong!))(); return }
+        const li = target(e).closest<HTMLElement>('[data-s]')
+        if (li) withCurrent((p) => play(p, +li.dataset.s!))()
     })
     $('plSongs').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && e.target.matches('[data-s]')) play(current(), +e.target.dataset.s)
+        const el = target(e)
+        if (e.key === 'Enter' && el.matches('[data-s]')) withCurrent((p) => play(p, +el.dataset.s!))()
     })
 }
 

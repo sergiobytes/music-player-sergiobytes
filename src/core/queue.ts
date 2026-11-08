@@ -1,5 +1,6 @@
 // Operaciones sobre la cola. Las que se pueden deshacer devuelven la función para hacerlo
 
+import type { QueueItem, Undo } from '../types.js'
 import { state, commit } from './state.js'
 import { pb, playAt, removeCurrent, resetHistory, currentTime, load, cue, stop } from './player.js'
 
@@ -7,17 +8,17 @@ const idle = () => state.index < 0 || !state.queue.length
 
 // Agrega canciones al final. Si no sonaba nada arranca con la primera (salvo con autoplay: false),
 // así nunca interrumpe lo que está sonando
-export function append(items, { autoplay = true } = {}) {
+export function append(items: QueueItem[], { autoplay = true }: { autoplay?: boolean } = {}) {
     const wasIdle = idle()
     state.queue.push(...items)
     commit()
     if (autoplay && items.length && wasIdle) playAt(state.queue.indexOf(items[0]))
 }
 
-export function removeAt(i) {
+export function removeAt(i: number): { item: QueueItem; undo: Undo } {
     const wasCurrent = i === state.index
     const at = wasCurrent ? currentTime() : 0
-    let item
+    let item: QueueItem
     if (wasCurrent) item = removeCurrent()
     else {
         [item] = state.queue.splice(i, 1)
@@ -43,7 +44,7 @@ export function removeAt(i) {
 
 const snapshot = () => ({ queue: state.queue, index: state.index, at: state.index >= 0 ? currentTime() : 0, playing: pb.playing })
 
-export function clear() {
+export function clear(): Undo {
     const snap = snapshot()
     state.queue = []; state.index = -1; resetHistory()
     stop()
@@ -65,7 +66,7 @@ export function clear() {
 }
 
 // Cambia la cola completa por otra (por ejemplo, una playlist guardada) y empieza a sonar desde `start`
-export function replace(items, start = 0) {
+export function replace(items: QueueItem[], start = 0): Undo {
     const snap = snapshot()
     state.queue = [...items]; state.index = -1; resetHistory()
     if (items.length) playAt(Math.min(start, items.length - 1), false)
@@ -80,7 +81,7 @@ export function replace(items, start = 0) {
     }
 }
 
-export function move(from, to) {
+export function move(from: number, to: number) {
     const curUid = state.queue[state.index]?.uid
     const [m] = state.queue.splice(from, 1)
     state.queue.splice(to, 0, m)

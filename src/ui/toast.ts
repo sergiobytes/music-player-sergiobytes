@@ -1,8 +1,10 @@
 // Avisos flotantes, con un botón de acción opcional (por ejemplo, "Deshacer")
 
+import type { ToastAction } from '../types.js'
 import { $ } from './dom.js'
 
-let msgT, action = null
+let msgT: ReturnType<typeof setTimeout> | undefined
+let action: (() => void) | null = null
 
 function hide() {
     $('toast').classList.remove('pointer-events-auto')
@@ -10,7 +12,7 @@ function hide() {
     action = null
 }
 
-export function flash(text, act) {
+export function flash(text: string, act?: ToastAction) {
     if (!text) return
     $('msg').textContent = text
     action = act?.run || null

@@ -1,6 +1,7 @@
 // Pestaña "Escuchadas": canciones que terminaron, para volver a agregarlas a la cola
 
-import { $, esc, short, thumb, since, PATH, svg } from './dom.js'
+import type { RecentEntry } from '../types.js'
+import { $, target, esc, short, thumb, since, PATH, svg } from './dom.js'
 import { flash } from './toast.js'
 import { isTab } from './tabs.js'
 import { openPicker } from './playlist-picker.js'
@@ -9,7 +10,7 @@ import { append } from '../core/queue.js'
 
 export function render() {
     const r = state.recent
-    $('recentCount').textContent = r.length || ''
+    $('recentCount').textContent = r.length ? String(r.length) : ''
     $('recentEmpty').classList.toggle('hidden', r.length > 0)
     $('clearRecentBtn').classList.toggle('hidden', !r.length || !isTab('recent'))
     if (!isTab('recent')) return
@@ -33,20 +34,21 @@ export function render() {
 }
 
 // Vuelve a poner una canción del historial al final de la cola; si no sonaba nada, arranca
-function requeue(r) {
+function requeue(r: RecentEntry) {
     append([newItem(r.id, r.title, r.author)])
     flash(`Se agregó «${short(r.title)}» a la cola.`)
 }
 
 export function init() {
     $('recentList').addEventListener('click', (e) => {
-        const pl = e.target.closest('[data-pl-add]')
-        if (pl) { openPicker(pl, state.recent[+pl.dataset.plAdd]); return }
-        const li = e.target.closest('[data-r]')
-        if (li) requeue(state.recent[+li.dataset.r])
+        const pl = target(e).closest<HTMLElement>('[data-pl-add]')
+        if (pl) { openPicker(pl, state.recent[+pl.dataset.plAdd!]); return }
+        const li = target(e).closest<HTMLElement>('[data-r]')
+        if (li) requeue(state.recent[+li.dataset.r!])
     })
     $('recentList').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && e.target.matches('[data-r]')) requeue(state.recent[+e.target.dataset.r])
+        const el = target(e)
+        if (e.key === 'Enter' && el.matches('[data-r]')) requeue(state.recent[+el.dataset.r!])
     })
     $('clearRecentBtn').addEventListener('click', () => {
         flash('Se borró el historial.', { label: 'Deshacer', run: clearRecent() })

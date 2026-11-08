@@ -1,13 +1,14 @@
 // "Sonando ahora": panel del video, "A continuación", datos de la barra inferior y título de la pestaña
 
-import { $, esc, thumb, PATH, svg } from './dom.js'
+import type { QueueItem } from '../types.js'
+import { $, target, esc, thumb, PATH, svg } from './dom.js'
 import { state } from '../core/state.js'
 import { pb, playAt } from '../core/player.js'
 import { openPicker } from './playlist-picker.js'
 
 export function render() {
     const n = state.queue.length
-    const cur = state.queue[state.index]
+    const cur: QueueItem | undefined = state.queue[state.index]
     $('npTitle').textContent = cur ? cur.title : 'Nada sonando'
     $('npAuthor').textContent = cur ? cur.author || 'YouTube'
         : n ? 'Presiona reproducir para seguir con la cola' : 'Agrega canciones para empezar'
@@ -18,13 +19,14 @@ export function render() {
     $('stagePh').classList.toggle('hidden', !!cur)
     $('ftTitle').textContent = cur ? cur.title : ''
     $('ftAuthor').textContent = cur ? cur.author || 'YouTube' : ''
-    $('ftThumb').hidden = !cur
-    if (cur && $('ftThumb').dataset.id !== cur.id) { $('ftThumb').src = thumb(cur.id); $('ftThumb').dataset.id = cur.id }
+    const ftThumb = $<HTMLImageElement>('ftThumb')
+    ftThumb.hidden = !cur
+    if (cur && ftThumb.dataset.id !== cur.id) { ftThumb.src = thumb(cur.id); ftThumb.dataset.id = cur.id }
     document.title = cur && pb.playing ? '▶ ' + cur.title : 'Rola'
     renderUpNext(cur, n)
 }
 
-function renderUpNext(cur, n) {
+function renderUpNext(cur: QueueItem | undefined, n: number) {
     const ni = state.shuffle ? -1
         : state.index + 1 < n ? state.index + 1
             : state.repeat === 'all' && n ? 0 : -1
@@ -52,8 +54,8 @@ function renderUpNext(cur, n) {
 
 export function init() {
     $('upNext').addEventListener('click', (e) => {
-        const b = e.target.closest('[data-i]')
-        if (b) playAt(+b.dataset.i)
+        const b = target(e).closest<HTMLElement>('[data-i]')
+        if (b) playAt(+b.dataset.i!)
     })
     $('npSave').addEventListener('click', () => {
         const cur = state.queue[state.index]

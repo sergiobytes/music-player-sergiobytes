@@ -3,7 +3,7 @@
 
 // TODO: reemplazar estos marcadores por videos reales que permitan inserción en otros sitios
 // (en YouTube, el video debe ofrecer Compartir → Insertar). Con estos IDs la demo no reproduce nada.
-export const DEMO_PLAYLIST = [
+export const DEMO_PLAYLIST: readonly string[] = [
     'REEMPLAZA01', // TODO: ID de video
     'REEMPLAZA02', // TODO: ID de video
     'REEMPLAZA03', // TODO: ID de video

@@ -1,6 +1,6 @@
 // Pestaña "Cola": lista, quitar con deshacer, reordenar arrastrando y vaciar con confirmación
 
-import { $, esc, short, thumb, PATH, svg } from './dom.js'
+import { $, target, esc, short, thumb, PATH, svg } from './dom.js'
 import { flash } from './toast.js'
 import { isTab } from './tabs.js'
 import { openPicker } from './playlist-picker.js'
@@ -10,7 +10,7 @@ import { append, removeAt, clear, move } from '../core/queue.js'
 import { queueTitle } from '../core/youtube.js'
 import { DEMO_PLAYLIST } from '../core/demo.js'
 
-const eq = (paused) => `<span class="eq ${paused ? 'paused' : ''}"><span></span><span></span><span></span></span>`
+const eq = (paused: boolean) => `<span class="eq ${paused ? 'paused' : ''}"><span></span><span></span><span></span></span>`
 
 export function render() {
     const n = state.queue.length
@@ -18,7 +18,7 @@ export function render() {
     // Solo en la primera visita, para que quien llega a la demo tenga algo que escuchar
     $('demoBtn').classList.toggle('hidden', n > 0 || !isFirstVisit())
     $('clearBtn').classList.toggle('hidden', !n || !isTab('queue'))
-    $('count').textContent = n || ''
+    $('count').textContent = n ? String(n) : ''
     $('list').innerHTML = state.queue.map((it, i) => {
         const cur = i === state.index
         return `
@@ -40,30 +40,30 @@ export function render() {
 
 function bindDrag() {
     const DROP = 'shadow-[inset_0_2px_0_var(--c-accent)]'
-    const rows = () => document.querySelectorAll('#list li')
-    let from = null
+    const rows = () => document.querySelectorAll<HTMLLIElement>('#list li')
+    let from: number | null = null
     $('list').addEventListener('dragstart', (e) => {
-        const li = e.target.closest('li'); if (!li) return
-        from = +li.dataset.i
+        const li = target(e).closest('li'); if (!li) return
+        from = +li.dataset.i!
         li.classList.add('opacity-40')
     })
     $('list').addEventListener('dragend', () => { from = null; rows().forEach((l) => l.classList.remove('opacity-40', DROP)) })
     $('list').addEventListener('dragover', (e) => {
         e.preventDefault()
-        const li = e.target.closest('li')
+        const li = target(e).closest('li')
         rows().forEach((l) => l.classList.remove(DROP))
         if (li) li.classList.add(DROP)
     })
     $('list').addEventListener('drop', (e) => {
         e.preventDefault()
-        const li = e.target.closest('li'); if (!li || from === null) return
-        const to = +li.dataset.i; if (to === from) return
+        const li = target(e).closest('li'); if (!li || from === null) return
+        const to = +li.dataset.i!; if (to === from) return
         move(from, to)
     })
 }
 
 function bindClear() {
-    const dlg = $('clearDlg')
+    const dlg = $<HTMLDialogElement>('clearDlg')
     $('clearBtn').addEventListener('click', () => {
         const n = state.queue.length
         if (!n) return
@@ -93,20 +93,21 @@ function loadDemo() {
 export function init() {
     $('demoBtn').addEventListener('click', loadDemo)
     $('list').addEventListener('click', (e) => {
-        const pl = e.target.closest('[data-pl-add]')
-        if (pl) { openPicker(pl, state.queue[+pl.dataset.plAdd]); return }
-        const rm = e.target.closest('[data-rm]')
+        const pl = target(e).closest<HTMLElement>('[data-pl-add]')
+        if (pl) { openPicker(pl, state.queue[+pl.dataset.plAdd!]); return }
+        const rm = target(e).closest<HTMLElement>('[data-rm]')
         if (rm) {
             e.stopPropagation()
-            const { item, undo } = removeAt(+rm.dataset.rm)
+            const { item, undo } = removeAt(+rm.dataset.rm!)
             flash(`Se quitó «${short(item.title)}».`, { label: 'Deshacer', run: undo })
             return
         }
-        const li = e.target.closest('li')
-        if (li) playAt(+li.dataset.i)
+        const li = target(e).closest('li')
+        if (li) playAt(+li.dataset.i!)
     })
     $('list').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && e.target.matches('li')) playAt(+e.target.dataset.i)
+        const el = target(e)
+        if (e.key === 'Enter' && el.matches('li')) playAt(+el.dataset.i!)
     })
     bindDrag()
     bindClear()

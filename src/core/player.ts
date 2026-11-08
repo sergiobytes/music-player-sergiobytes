@@ -1,22 +1,23 @@
 // Reproductor de YouTube y control de la reproducción sobre la cola
 
+import type { QueueItem } from '../types.js'
 import { state, save, commit, notify, addRecent } from './state.js'
 
 // Estado de la reproducción que no se guarda
 export const pb = { ready: false, playing: false, seeking: false }
 
-let player = null
+let player: YT.Player | null = null
 let lastVolume = state.volume || 80
 // Canciones que sonaron antes en modo aleatorio, para que "Anterior" regrese a ellas
-let shuffleHistory = []
+let shuffleHistory: number[] = []
 export const resetHistory = () => { shuffleHistory = [] }
 
-export function playAt(i, remember = true) {
+export function playAt(i: number, remember = true) {
     if (i < 0 || i >= state.queue.length) return
     if (remember && state.index >= 0 && state.index !== i) shuffleHistory.push(state.index)
     state.index = i
     commit()
-    if (pb.ready) player.loadVideoById(state.queue[i].id)
+    if (pb.ready) player?.loadVideoById(state.queue[i].id)
 }
 
 function nextIndex() {
@@ -32,27 +33,28 @@ function nextIndex() {
 }
 
 export function next(auto = false) {
-    if (auto && state.repeat === 'one') { player.seekTo(0); player.playVideo(); return }
+    if (auto && state.repeat === 'one') { player?.seekTo(0); player?.playVideo(); return }
     const i = nextIndex()
     if (i >= 0) playAt(i)
     else if (auto) { pb.playing = false; notify() }
 }
 
 export function prev() {
-    if (pb.ready && player.getCurrentTime && player.getCurrentTime() > 3) { player.seekTo(0); return }
-    if (state.shuffle && shuffleHistory.length) { playAt(shuffleHistory.pop(), false); return }
+    if (pb.ready && player && player.getCurrentTime() > 3) { player.seekTo(0); return }
+    if (state.shuffle && shuffleHistory.length) { playAt(shuffleHistory.pop() ?? -1, false); return }
     if (state.index > 0) playAt(state.index - 1)
-    else if (pb.ready) player.seekTo(0)
+    else if (pb.ready) player?.seekTo(0)
 }
 
 export function toggle() {
     if (!pb.ready) return
     if (state.index < 0 && state.queue.length) { playAt(0); return }
-    pb.playing ? player.pauseVideo() : player.playVideo()
+    if (pb.playing) player?.pauseVideo()
+    else player?.playVideo()
 }
 
 // Quita la canción actual y pasa a la siguiente; si no hay más, detiene y vacía el reproductor
-export function removeCurrent() {
+export function removeCurrent(): QueueItem {
     const i = state.index
     const [item] = state.queue.splice(i, 1)
     resetHistory()
@@ -81,39 +83,39 @@ function ended() {
 }
 
 // El volumen solo se guarda: repintar todo en cada movimiento de la barra sería innecesario
-export function setVolume(v) {
+export function setVolume(v: number) {
     state.volume = v
     if (v > 0) lastVolume = v
-    if (pb.ready) { player.setVolume(v); if (v > 0) player.unMute() }
+    if (pb.ready) { player?.setVolume(v); if (v > 0) player?.unMute() }
     save()
 }
 export const toggleMute = () => setVolume(state.volume > 0 ? 0 : lastVolume)
 
-export const currentTime = () => (pb.ready ? player.getCurrentTime() || 0 : 0)
-export const duration = () => (pb.ready ? player.getDuration() || 0 : 0)
-export function seekTo(sec) { if (pb.ready) player.seekTo(sec, true) }
-export function load(id, startSeconds = 0) { if (pb.ready) player.loadVideoById({ videoId: id, startSeconds }) }
-export function cue(id, startSeconds = 0) { if (pb.ready) player.cueVideoById({ videoId: id, startSeconds }) }
-export function stop() { if (pb.ready) player.stopVideo() }
+export const currentTime = () => (pb.ready && player ? player.getCurrentTime() || 0 : 0)
+export const duration = () => (pb.ready && player ? player.getDuration() || 0 : 0)
+export function seekTo(sec: number) { if (pb.ready) player?.seekTo(sec, true) }
+export function load(id: string, startSeconds = 0) { if (pb.ready) player?.loadVideoById({ videoId: id, startSeconds }) }
+export function cue(id: string, startSeconds = 0) { if (pb.ready) player?.cueVideoById({ videoId: id, startSeconds }) }
+export function stop() { if (pb.ready) player?.stopVideo() }
 
-export function initPlayer({ onVideoError, onApiError }) {
+export function initPlayer({ onVideoError, onApiError }: { onVideoError: () => void; onApiError: () => void }) {
     window.onYouTubeIframeAPIReady = () => {
-        player = new YT.Player('yt', {
+        const yt: YT.Player = new YT.Player('yt', {
             width: '100%',
             height: '100%',
             playerVars: { playsinline: 1, rel: 0 },
             events: {
                 onReady: () => {
                     pb.ready = true
-                    player.setVolume(state.volume)
+                    yt.setVolume(state.volume)
                     // Deja lista la canción donde te quedaste, sin reproducirla sola
-                    if (state.index >= 0 && state.queue[state.index]) player.cueVideoById(state.queue[state.index].id)
+                    if (state.index >= 0 && state.queue[state.index]) yt.cueVideoById(state.queue[state.index].id)
                 },
                 onStateChange: (e) => {
                     if (e.data === YT.PlayerState.PLAYING) {
                         pb.playing = true
                         const it = state.queue[state.index]
-                        const d = player.getVideoData?.() || {}
+                        const d = yt.getVideoData?.() || {}
                         if (it && d.title && it.title !== d.title) { it.title = d.title; save() }
                         if (it && d.author && it.author !== d.author) { it.author = d.author; save() }
                         if (it) it.error = false
@@ -131,6 +133,7 @@ export function initPlayer({ onVideoError, onApiError }) {
                 },
             },
         })
+        player = yt
     }
 
     const s = document.createElement('script')

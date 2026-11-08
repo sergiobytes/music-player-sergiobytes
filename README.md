@@ -4,7 +4,14 @@ Reproductor de música en el navegador que arma tu cola de reproducción a parti
 
 **Pruébalo aquí: <https://sergiobytes.github.io/music-player-sergiobytes/>**
 
-Hecho con HTML, JavaScript sin frameworks, [Tailwind CSS v4](https://tailwindcss.com/) y [Vite](https://vite.dev/).
+## Tecnologías
+
+- [TypeScript](https://www.typescriptlang.org/) en modo `strict`, sin frameworks: el DOM se maneja a mano.
+- [Vite](https://vite.dev/) para el servidor de desarrollo y el build.
+- [Tailwind CSS v4](https://tailwindcss.com/) con variables CSS para los 12 temas.
+- [Vitest](https://vitest.dev/) con [happy-dom](https://github.com/capricorn86/happy-dom) para las pruebas.
+- [API del reproductor IFrame de YouTube](https://developers.google.com/youtube/iframe_api_reference) y oEmbed para títulos.
+- GitHub Actions + GitHub Pages: verificación de tipos, build y despliegue en cada push a `main`.
 
 ## Características
 
@@ -52,7 +59,7 @@ De cada playlist se agregan como máximo los primeros 200 videos, que es lo que 
 
 ## Requisitos
 
-- [Node.js](https://nodejs.org/) 20.19 o superior (o 22.12 o superior)
+- [Node.js](https://nodejs.org/) 22.12 o superior (Vitest 5 ya no funciona con Node 20)
 - npm
 
 ## Empezar
@@ -71,11 +78,24 @@ npm run dev
 
 ## Scripts
 
-| Comando           | Descripción                                        |
-| ----------------- | -------------------------------------------------- |
-| `npm run dev`     | Inicia el servidor de desarrollo con recarga en vivo |
-| `npm run build`   | Genera la versión de producción en `dist/`         |
-| `npm run preview` | Sirve localmente la versión compilada de `dist/`   |
+| Comando              | Descripción                                                    |
+| -------------------- | -------------------------------------------------------------- |
+| `npm run dev`        | Inicia el servidor de desarrollo con recarga en vivo           |
+| `npm test`           | Corre las pruebas una vez                                      |
+| `npm run test:watch` | Corre las pruebas y las repite al guardar cambios              |
+| `npm run typecheck`  | Verifica los tipos con `tsc` (no genera archivos)              |
+| `npm run build`      | Verifica los tipos y genera la versión de producción en `dist/` |
+| `npm run preview`    | Sirve localmente la versión compilada de `dist/`               |
+
+## Pruebas
+
+Las pruebas viven junto al código (`src/core/*.test.ts`) y cubren la lógica sin pantalla:
+
+- **`youtube`**: todos los formatos de enlace de la tabla de arriba, los enlaces que deben rechazarse y la lectura de playlists.
+- **`queue`**: agregar, quitar, vaciar, reordenar y reemplazar la cola, con sus "deshacer".
+- **`playlists`**: crear, renombrar, eliminar, y que exportar e importar conserve los datos.
+
+La API de YouTube se reemplaza por un doble ([`src/test/fake-youtube.ts`](src/test/fake-youtube.ts)) y happy-dom da `localStorage` y `document`, así que las pruebas no usan la red.
 
 ## Despliegue en GitHub Pages
 
@@ -93,37 +113,48 @@ Vite está configurado con `base: './'` (rutas relativas), así que el sitio fun
 ├── public/
 │   └── favicon.svg
 ├── src/
-│   ├── main.js                    # Punto de entrada: conecta las vistas con el estado y arranca el reproductor
+│   ├── main.ts                    # Punto de entrada: conecta las vistas con el estado y arranca el reproductor
+│   ├── types.ts                   # Tipos compartidos: canción, cola, historial, estado, playlist
+│   ├── youtube-iframe.d.ts        # Tipos de la API de YouTube que usa Rola
 │   ├── style.css                  # Tailwind, variables de los temas y componentes
 │   ├── core/                      # Lógica y datos, sin tocar la pantalla
-│   │   ├── state.js               # Estado guardado (cola, historial, preferencias) y aviso de cambios
-│   │   ├── youtube.js             # Enlaces, lectura de playlists de YouTube y títulos
-│   │   ├── player.js              # Reproductor de YouTube y control de la reproducción
-│   │   ├── queue.js               # Agregar, quitar, vaciar, reordenar y reemplazar la cola
-│   │   └── playlists.js           # Playlists guardadas y su respaldo
+│   │   ├── state.ts               # Estado guardado (cola, historial, preferencias) y aviso de cambios
+│   │   ├── youtube.ts             # Enlaces, lectura de playlists de YouTube y títulos
+│   │   ├── player.ts              # Reproductor de YouTube y control de la reproducción
+│   │   ├── queue.ts               # Agregar, quitar, vaciar, reordenar y reemplazar la cola
+│   │   ├── playlists.ts           # Playlists guardadas y su respaldo
+│   │   ├── demo.ts                # Playlist de ejemplo de la primera visita
+│   │   └── *.test.ts              # Pruebas de los módulos anteriores
+│   ├── test/
+│   │   └── fake-youtube.ts        # Doble de la API de YouTube para las pruebas
 │   └── ui/                        # Pantalla: cada vista se dibuja y maneja sus eventos
-│       ├── dom.js                 # Utilidades compartidas (formato, íconos)
-│       ├── tabs.js                # Pestañas y playlist abierta
-│       ├── toast.js, dialogs.js   # Avisos y diálogo de playlist
-│       ├── themes.js              # Temas de color y su menú
-│       ├── now-playing.js         # Panel "Sonando ahora"
-│       ├── controls.js            # Barra del reproductor y atajos de teclado
-│       ├── add-form.js            # Campo para pegar enlaces
-│       ├── queue-view.js          # Pestaña Cola
-│       ├── recent-view.js         # Pestaña Escuchadas
-│       ├── playlists-view.js      # Pestaña Playlists (lista y detalle)
-│       ├── playlist-actions.js    # Acciones sobre playlists
-│       └── playlist-picker.js     # Menú "Agregar a playlist"
+│       ├── dom.ts                 # Utilidades compartidas (elementos tipados, formato, íconos)
+│       ├── tabs.ts                # Pestañas y playlist abierta
+│       ├── toast.ts, dialogs.ts   # Avisos y diálogo de playlist
+│       ├── themes.ts              # Temas de color y su menú
+│       ├── now-playing.ts         # Panel "Sonando ahora"
+│       ├── controls.ts            # Barra del reproductor y atajos de teclado
+│       ├── add-form.ts            # Campo para pegar enlaces
+│       ├── queue-view.ts          # Pestaña Cola (y el botón de la playlist de ejemplo)
+│       ├── recent-view.ts         # Pestaña Escuchadas
+│       ├── playlists-view.ts      # Pestaña Playlists (lista y detalle)
+│       ├── playlist-actions.ts    # Acciones sobre playlists
+│       └── playlist-picker.ts     # Menú "Agregar a playlist"
 ├── index.html                     # Estructura de la interfaz
-└── vite.config.js
+├── tsconfig.json                  # TypeScript estricto; tsc solo verifica, Vite compila
+└── vite.config.js                 # Vite, Tailwind y la configuración de Vitest
 ```
 
 Los módulos de `core/` cambian el estado y llaman a `commit()`; las vistas de `ui/` están suscritas y se vuelven a dibujar con cada cambio.
 
+### Playlist de ejemplo
+
+En la primera visita (sin nada guardado en el navegador), la cola vacía ofrece **Cargar playlist de ejemplo**. Carga las canciones de [`src/core/demo.ts`](src/core/demo.ts) sin empezar a reproducir. Para cambiarla, edita esa lista de IDs de video; deben ser videos que permitan inserción en otros sitios.
+
 ### Agregar un tema
 
 1. En [`src/style.css`](src/style.css), copia un bloque `[data-theme="..."]` con un nuevo nombre y cambia sus colores.
-2. En [`src/ui/themes.js`](src/ui/themes.js), agrega el tema al arreglo `THEMES` con su `id`, `name`, `dark` (`true` si es oscuro, para agruparlo en el menú) y los tres colores de muestra.
+2. En [`src/ui/themes.ts`](src/ui/themes.ts), agrega el tema al arreglo `THEMES` con su `id`, `name`, `dark` (`true` si es oscuro, para agruparlo en el menú) y los tres colores de muestra.
 
 ## Notas
 
