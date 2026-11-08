@@ -4,15 +4,19 @@ import { $, esc, short, thumb, PATH, svg } from './dom.js'
 import { flash } from './toast.js'
 import { isTab } from './tabs.js'
 import { openPicker } from './playlist-picker.js'
-import { state } from '../core/state.js'
+import { state, isFirstVisit, newItem, commitSoon } from '../core/state.js'
 import { pb, playAt } from '../core/player.js'
-import { removeAt, clear, move } from '../core/queue.js'
+import { append, removeAt, clear, move } from '../core/queue.js'
+import { queueTitle } from '../core/youtube.js'
+import { DEMO_PLAYLIST } from '../core/demo.js'
 
 const eq = (paused) => `<span class="eq ${paused ? 'paused' : ''}"><span></span><span></span><span></span></span>`
 
 export function render() {
     const n = state.queue.length
     $('empty').classList.toggle('hidden', n > 0)
+    // Solo en la primera visita, para que quien llega a la demo tenga algo que escuchar
+    $('demoBtn').classList.toggle('hidden', n > 0 || !isFirstVisit())
     $('clearBtn').classList.toggle('hidden', !n || !isTab('queue'))
     $('count').textContent = n || ''
     $('list').innerHTML = state.queue.map((it, i) => {
@@ -78,7 +82,16 @@ function bindClear() {
     })
 }
 
+// Carga la playlist de ejemplo sin reproducirla: suena cuando la persona presiona play
+function loadDemo() {
+    const items = DEMO_PLAYLIST.map((id) => newItem(id))
+    items.forEach((it) => queueTitle(it, commitSoon))
+    append(items, { autoplay: false })
+    flash('Se cargó la playlist de ejemplo. Presiona reproducir cuando quieras.')
+}
+
 export function init() {
+    $('demoBtn').addEventListener('click', loadDemo)
     $('list').addEventListener('click', (e) => {
         const pl = e.target.closest('[data-pl-add]')
         if (pl) { openPicker(pl, state.queue[+pl.dataset.plAdd]); return }

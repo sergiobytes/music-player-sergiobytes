@@ -5,13 +5,19 @@ export const RECENT_MAX = 50
 export const LOADING = 'Cargando título…'
 
 export const state = { queue: [], index: -1, shuffle: false, repeat: 'off', volume: 80, recent: [] }
+
+// Primera visita: todavía no hay nada guardado. Deja de serlo en cuanto se guarda algo
+let firstVisit = true
 try {
-    const s = JSON.parse(localStorage.getItem(KEY))
+    const raw = localStorage.getItem(KEY)
+    firstVisit = raw === null
+    const s = JSON.parse(raw)
     if (s && Array.isArray(s.queue)) Object.assign(state, s)
     if (!Array.isArray(state.recent)) state.recent = []
 } catch (e) { }
+export const isFirstVisit = () => firstVisit
 
-export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)) } catch (e) { } }
+export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); firstVisit = false } catch (e) { } }
 
 // Las vistas se suscriben y se vuelven a pintar con cada cambio
 const listeners = []

@@ -5,12 +5,13 @@ import { pb, playAt, removeCurrent, resetHistory, currentTime, load, cue, stop }
 
 const idle = () => state.index < 0 || !state.queue.length
 
-// Agrega canciones al final; solo arranca si no había nada sonando, así no interrumpe lo que suena
-export function append(items) {
+// Agrega canciones al final. Si no sonaba nada arranca con la primera (salvo con autoplay: false),
+// así nunca interrumpe lo que está sonando
+export function append(items, { autoplay = true } = {}) {
     const wasIdle = idle()
     state.queue.push(...items)
     commit()
-    if (items.length && wasIdle) playAt(state.queue.indexOf(items[0]))
+    if (autoplay && items.length && wasIdle) playAt(state.queue.indexOf(items[0]))
 }
 
 export function removeAt(i) {
