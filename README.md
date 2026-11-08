@@ -11,7 +11,7 @@ Reproductor de música en el navegador que arma tu cola de reproducción a parti
 - [Tailwind CSS v4](https://tailwindcss.com/) con variables CSS para los 12 temas.
 - [Vitest](https://vitest.dev/) con [happy-dom](https://github.com/capricorn86/happy-dom) para las pruebas.
 - [API del reproductor IFrame de YouTube](https://developers.google.com/youtube/iframe_api_reference) y oEmbed para títulos.
-- GitHub Actions + GitHub Pages: verificación de tipos, build y despliegue en cada push a `main`.
+- GitHub Actions + GitHub Pages: pruebas, verificación de tipos, build y despliegue en cada push a `main`.
 
 ## Características
 
@@ -99,7 +99,7 @@ La API de YouTube se reemplaza por un doble ([`src/test/fake-youtube.ts`](src/te
 
 ## Despliegue en GitHub Pages
 
-El sitio se publica en <https://sergiobytes.github.io/music-player-sergiobytes/> mediante el workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), que compila el proyecto y lo despliega en GitHub Pages cada vez que se hace push a `main`. También se puede ejecutar a mano desde la pestaña [Actions](https://github.com/sergiobytes/music-player-sergiobytes/actions) con *Run workflow*.
+El sitio se publica en <https://sergiobytes.github.io/music-player-sergiobytes/> mediante el workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), que corre las pruebas, verifica los tipos, compila el proyecto y lo despliega en GitHub Pages cada vez que se hace push a `main`. Si una prueba o la verificación de tipos falla, no se despliega. También se puede ejecutar a mano desde la pestaña [Actions](https://github.com/sergiobytes/music-player-sergiobytes/actions) con *Run workflow*.
 
 Si haces un fork, activa Pages en tu copia: **Settings → Pages → Build and deployment → Source: GitHub Actions**. Tu sitio quedará en `https://<tu-usuario>.github.io/<nombre-del-repo>/`.
 

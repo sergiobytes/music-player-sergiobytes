@@ -1,4 +1,5 @@
-# Compila el proyecto con Vite y lo publica en GitHub Pages.
+# Corre las pruebas, verifica los tipos, compila con Vite y publica en GitHub Pages.
+# Si las pruebas o los tipos fallan, el job "build" se detiene y "deploy" no se ejecuta.
 # Requisito (una sola vez): Settings → Pages → Build and deployment → Source: "GitHub Actions".
 name: Desplegar en GitHub Pages
 
@@ -33,6 +34,10 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      - name: Pruebas
+        run: npm test
+
+      # Incluye la verificación de tipos (tsc) antes del build de Vite
       - name: Compilar
         run: npm run build
 
