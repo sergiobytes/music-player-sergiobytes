@@ -15,8 +15,9 @@ const eq = (paused: boolean) => `<span class="eq ${paused ? 'paused' : ''}"><spa
 export function render() {
     const n = state.queue.length
     $('empty').classList.toggle('hidden', n > 0)
-    // Solo en la primera visita, para que quien llega a la demo tenga algo que escuchar
-    $('demoBtn').classList.toggle('hidden', n > 0 || !isFirstVisit())
+    // Solo en la primera visita, para que quien llega a la demo tenga algo que escuchar,
+    // y solo si ya hay canciones de ejemplo configuradas en core/demo.ts
+    $('demoBtn').classList.toggle('hidden', n > 0 || !isFirstVisit() || !DEMO_PLAYLIST.length)
     $('clearBtn').classList.toggle('hidden', !n || !isTab('queue'))
     $('count').textContent = n ? String(n) : ''
     $('list').innerHTML = state.queue.map((it, i) => {

@@ -161,7 +161,7 @@ Los módulos de `core/` cambian el estado y llaman a `commit()`; las vistas de `
 
 ### Playlist de ejemplo
 
-En la primera visita (sin nada guardado en el navegador), la cola vacía ofrece **Cargar playlist de ejemplo**. Carga las canciones de [`src/core/demo.ts`](src/core/demo.ts) sin empezar a reproducir. Para cambiarla, edita esa lista de IDs de video; deben ser videos que permitan inserción en otros sitios.
+En la primera visita (sin nada guardado en el navegador), la cola vacía ofrece **Cargar playlist de ejemplo**. Carga las canciones de [`src/core/demo.ts`](src/core/demo.ts) sin empezar a reproducir. Para configurarla, agrega IDs de video a esa lista; deben ser videos que permitan inserción en otros sitios. Mientras la lista esté vacía, el botón no aparece.
 
 ### Agregar un tema
 
