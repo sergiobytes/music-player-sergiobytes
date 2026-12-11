@@ -24,7 +24,8 @@ const THEMES: Theme[] = [
     { id: 'lavanda', name: 'Lavanda', dark: false, colors: ['#f6f4fb', '#7c3aed', '#c026d3'] },
     { id: 'menta', name: 'Menta', dark: false, colors: ['#f2f8f5', '#0b7f58', '#0e9f9e'] },
 ]
-// El tema guardado se aplica antes en index.html para evitar el parpadeo; esta clave debe coincidir
+// El tema guardado se aplica antes en index.html para evitar el parpadeo; esta clave debe coincidir.
+// Conserva el nombre anterior de la app (Rola) para no perder el tema elegido
 const THEME_KEY = 'rola-theme'
 
 function apply(id: string) {

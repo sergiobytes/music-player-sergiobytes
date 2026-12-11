@@ -3,14 +3,14 @@
 import type { LinkResult } from '../types.js'
 
 // Elemento por id, con su tipo (por ejemplo $<HTMLInputElement>('vol')).
-// Todos los que usa Rola están en index.html; si falta uno es un error de código, no del usuario
+// Todos los que usa Sergiofy están en index.html; si falta uno es un error de código, no del usuario
 export function $<T extends Element = HTMLElement>(id: string): T {
     const el = document.getElementById(id)
     if (!el) throw new Error(`Falta el elemento #${id} en index.html`)
     return el as Element as T
 }
 
-// Elemento donde ocurrió un evento (los listeners de Rola siempre están sobre elementos)
+// Elemento donde ocurrió un evento (los listeners de Sergiofy siempre están sobre elementos)
 export const target = (e: Event) => e.target as HTMLElement
 
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }

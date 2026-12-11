@@ -1,4 +1,11 @@
-# Rola
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/sergiofy-icon-dark.svg">
+    <img src="public/sergiofy-icon.svg" alt="" width="96" height="96">
+  </picture>
+</p>
+
+<h1 align="center">Sergiofy</h1>
 
 Reproductor de música en el navegador que arma tu cola de reproducción a partir de enlaces de YouTube. Pegas uno o varios enlaces y se suman a la lista sin interrumpir lo que está sonando.
 
@@ -27,7 +34,7 @@ Reproductor de música en el navegador que arma tu cola de reproducción a parti
 - **Aleatorio y repetición**: repetir una sola canción, o repetir toda la lista (en ese modo las canciones no se quitan al terminar).
 - **Reordenar arrastrando** las canciones de la lista (con mouse).
 - **Deshacer**: al quitar una canción o vaciar la lista aparece un aviso con el botón *Deshacer*; vaciar la lista además pide confirmación.
-- **Recuerda tu sesión**: la cola, la canción actual, el historial, el volumen y los modos se guardan en el `localStorage` del navegador (claves `rola-state-v1`, `rola-playlists-v1` y `rola-theme`).
+- **Recuerda tu sesión**: la cola, la canción actual, el historial, el volumen y los modos se guardan en el `localStorage` del navegador (claves `rola-state-v1`, `rola-playlists-v1` y `rola-theme`; conservan el nombre anterior de la app, Rola, para no perder lo ya guardado).
 - **12 temas de color**: 9 oscuros (Atardecer, Medianoche, Bosque, Neón, Océano, Cereza, Café, Grafito y Alto contraste) y 3 claros (Claro, Lavanda y Menta).
 - **Diseño adaptable**: funciona en teléfonos, tablets y escritorio.
 - **Atajos de teclado** para controlar la música sin usar el mouse.
@@ -110,12 +117,17 @@ Vite está configurado con `base: './'` (rutas relativas), así que el sitio fun
 ```
 .
 ├── .github/workflows/deploy.yml   # Despliegue automático a GitHub Pages
-├── public/
-│   └── favicon.svg
+├── public/                        # Se copia tal cual al sitio publicado
+│   ├── favicon.svg, favicon-32.png
+│   ├── apple-touch-icon.png       # Ícono al agregar la app a la pantalla de inicio en iOS
+│   ├── manifest.webmanifest       # Nombre e íconos para Android y "Instalar app"
+│   ├── icon-192.png, icon-512.png, sergiofy-icon.svg
+│   ├── maskable-512.png, sergiofy-maskable.svg   # Versión que Android recorta a su forma
+│   └── sergiofy-icon-dark.svg     # Variante oscura (se usa en este README)
 ├── src/
 │   ├── main.ts                    # Punto de entrada: conecta las vistas con el estado y arranca el reproductor
 │   ├── types.ts                   # Tipos compartidos: canción, cola, historial, estado, playlist
-│   ├── youtube-iframe.d.ts        # Tipos de la API de YouTube que usa Rola
+│   ├── youtube-iframe.d.ts        # Tipos de la API de YouTube que usa Sergiofy
 │   ├── style.css                  # Tailwind, variables de los temas y componentes
 │   ├── core/                      # Lógica y datos, sin tocar la pantalla
 │   │   ├── state.ts               # Estado guardado (cola, historial, preferencias) y aviso de cambios

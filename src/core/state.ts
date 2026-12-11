@@ -2,6 +2,7 @@
 
 import type { AppState, QueueItem, RecentEntry, Track, Undo } from '../types.js'
 
+// Las claves de localStorage conservan el nombre anterior de la app (Rola): cambiarlas borraría lo ya guardado
 const KEY = 'rola-state-v1'
 export const RECENT_MAX = 50
 export const LOADING = 'Cargando título…'

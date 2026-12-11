@@ -8,12 +8,18 @@
     />
     <meta
       name="description"
-      content="Rola: arma tu cola de reproducción pegando enlaces de YouTube."
+      content="Sergiofy: arma tu cola de reproducción pegando enlaces de YouTube."
     />
     <meta name="theme-color" content="#121214" />
+    <meta name="application-name" content="Sergiofy" />
+    <meta name="apple-mobile-web-app-title" content="Sergiofy" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Rola</title>
-    <!-- Aplica el tema guardado antes de pintar la página (evita el parpadeo) -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>Sergiofy</title>
+    <!-- Aplica el tema guardado antes de pintar la página (evita el parpadeo).
+         La clave conserva el nombre anterior de la app para no perder el tema elegido -->
     <script>
       try {
         const t = localStorage.getItem("rola-theme");
@@ -22,25 +28,28 @@
     </script>
   </head>
   <body class="h-dvh bg-canvas font-sans text-[15px] text-fg antialiased">
-    <h1 class="sr-only">Rola, reproductor de música</h1>
+    <h1 class="sr-only">Sergiofy, reproductor de música</h1>
 
     <div class="grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto]">
       <!-- Encabezado -->
       <header
         class="relative z-30 flex items-center gap-2 border-b border-line bg-canvas/70 px-3 py-3 backdrop-blur-md sm:gap-3 md:gap-4 md:px-5"
       >
-        <a href="./" class="flex flex-none items-center gap-2.5" title="Rola">
+        <a href="./" class="flex flex-none items-center gap-2.5" title="Sergiofy">
+          <!-- Ícono de la app: la marca toma los colores del tema (en Atardecer es idéntico al favicon) -->
           <span
-            class="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-accent to-accent2 text-on-accent shadow-lg shadow-accent/20"
+            class="grid size-9 place-items-center rounded-[22.66%] bg-gradient-to-br from-accent to-accent2 text-on-accent shadow-lg shadow-accent/20"
           >
-            <svg viewBox="0 0 24 24" class="size-5 fill-current" aria-hidden="true">
-              <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
+            <svg viewBox="120 42 272 428" fill="none" class="h-7.5" aria-hidden="true">
+              <path d="M319.89 133.26A78 78 0 1 0 256 256A78 78 0 1 1 192.11 378.74" stroke="currentColor" stroke-opacity=".35" stroke-width="58" stroke-linecap="round" />
+              <path d="M319.89 133.26A78 78 0 1 0 256 256A78 78 0 0 1 305.09 394.62" stroke="currentColor" stroke-width="58" stroke-linecap="round" />
+              <circle cx="305.09" cy="394.62" r="39" fill="currentColor" />
             </svg>
           </span>
           <span
             class="hidden bg-gradient-to-r from-accent to-accent2 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent sm:block"
           >
-            Rola
+            Sergiofy
           </span>
         </a>
 
@@ -368,10 +377,12 @@
               class="mx-auto flex max-w-sm flex-col items-center px-5 py-12 text-center md:py-20"
             >
               <div
-                class="mb-5 grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-accent to-accent2 text-on-accent shadow-xl shadow-accent/25"
+                class="mb-5 grid size-16 place-items-center rounded-[22.66%] bg-gradient-to-br from-accent to-accent2 text-on-accent shadow-xl shadow-accent/25"
               >
-                <svg viewBox="0 0 24 24" class="size-8 fill-current" aria-hidden="true">
-                  <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
+                <svg viewBox="120 42 272 428" fill="none" class="h-13.25" aria-hidden="true">
+                  <path d="M319.89 133.26A78 78 0 1 0 256 256A78 78 0 1 1 192.11 378.74" stroke="currentColor" stroke-opacity=".35" stroke-width="58" stroke-linecap="round" />
+                  <path d="M319.89 133.26A78 78 0 1 0 256 256A78 78 0 0 1 305.09 394.62" stroke="currentColor" stroke-width="58" stroke-linecap="round" />
+                  <circle cx="305.09" cy="394.62" r="39" fill="currentColor" />
                 </svg>
               </div>
               <h3 class="text-base font-bold">Tu lista está vacía</h3>

@@ -1,4 +1,4 @@
-// Tipos compartidos de Rola
+// Tipos compartidos de Sergiofy
 
 /** Una canción de YouTube: lo mínimo para mostrarla y reproducirla */
 export interface Track {
@@ -46,7 +46,7 @@ export interface Playlist {
 
 /** Respaldo que se descarga al exportar las playlists */
 export interface PlaylistBackup {
-    app: 'rola'
+    app: 'sergiofy'
     version: 1
     exported: string
     playlists: Playlist[]

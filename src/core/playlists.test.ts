@@ -126,7 +126,7 @@ describe('playlists', () => {
             pl.create('Vacía')
             pl.create('Fiesta', [song(C, 'Título con "comillas" y ñ')])
             const backup = JSON.parse(JSON.stringify(pl.exportData()))
-            expect(backup.app).toBe('rola')
+            expect(backup.app).toBe('sergiofy')
             expect(backup.version).toBe(1)
 
             localStorage.clear()
@@ -141,6 +141,12 @@ describe('playlists', () => {
             const backup = JSON.parse(JSON.stringify(pl.exportData()))
             expect(pl.importData(backup)).toEqual({ added: 0, skipped: 1 })
             expect(pl.playlists).toHaveLength(1)
+        })
+
+        it('importa respaldos hechos antes del cambio de nombre (app: "rola")', () => {
+            const old = { app: 'rola', version: 1, exported: '2026-10-20T00:00:00.000Z', playlists: [{ id: 'p1', name: 'De antes', items: [song(A)], created: 1, updated: 2 }] }
+            expect(pl.importData(old)).toEqual({ added: 1, skipped: 0 })
+            expect(content(pl.playlists)).toEqual([{ name: 'De antes', items: [song(A)], created: 1, updated: 2 }])
         })
 
         it('también acepta una lista de playlists sin envoltorio', () => {

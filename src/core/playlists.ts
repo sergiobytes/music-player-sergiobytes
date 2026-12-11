@@ -2,6 +2,7 @@
 
 import type { Playlist, PlaylistBackup, QueueItem, Track, Undo } from '../types.js'
 
+// Conserva el nombre anterior de la app (Rola) para no perder las playlists ya guardadas
 const KEY = 'rola-playlists-v1'
 export const NAME_MAX = 60
 const VIDEO_ID = /^[\w-]{11}$/
@@ -124,7 +125,8 @@ export function remove(id: string): Undo {
     return () => { playlists.splice(Math.min(i, playlists.length), 0, p); persist() }
 }
 
-export const exportData = (): PlaylistBackup => ({ app: 'rola', version: 1, exported: new Date().toISOString(), playlists })
+// importData no mira el campo app, así que los respaldos hechos antes del cambio de nombre ("rola") siguen sirviendo
+export const exportData = (): PlaylistBackup => ({ app: 'sergiofy', version: 1, exported: new Date().toISOString(), playlists })
 
 // Misma playlist = mismo nombre y mismas canciones en el mismo orden
 const signature = (p: Playlist) => p.name + '\n' + p.items.map((it) => it.id).join(',')

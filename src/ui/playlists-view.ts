@@ -79,7 +79,7 @@ function exportAll() {
     a.href = URL.createObjectURL(blob)
     const d = new Date()
     const ymd = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
-    a.download = `rola-playlists-${ymd}.json`
+    a.download = `sergiofy-playlists-${ymd}.json`
     document.body.appendChild(a)
     a.click()
     a.remove()
@@ -95,7 +95,7 @@ async function importFile(file: File) {
         const dup = skipped ? ` ${skipped === 1 ? '1 ya existía' : skipped + ' ya existían'}.` : ''
         flash(`Se importaron ${plural(added, 'playlist', 'playlists')}.${dup}`)
     } catch (e) {
-        flash(e instanceof Error && e.message === 'storage' ? STORAGE_ERROR : 'El archivo no es un respaldo válido de Rola.')
+        flash(e instanceof Error && e.message === 'storage' ? STORAGE_ERROR : 'El archivo no es un respaldo válido de Sergiofy.')
     }
 }
 

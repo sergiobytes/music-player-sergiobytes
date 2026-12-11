@@ -22,7 +22,7 @@ export function render() {
     const ftThumb = $<HTMLImageElement>('ftThumb')
     ftThumb.hidden = !cur
     if (cur && ftThumb.dataset.id !== cur.id) { ftThumb.src = thumb(cur.id); ftThumb.dataset.id = cur.id }
-    document.title = cur && pb.playing ? '▶ ' + cur.title : 'Rola'
+    document.title = cur && pb.playing ? '▶ ' + cur.title : 'Sergiofy'
     renderUpNext(cur, n)
 }
 

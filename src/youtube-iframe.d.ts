@@ -1,4 +1,4 @@
-// Tipos mínimos de la API del reproductor IFrame de YouTube: solo lo que usa Rola.
+// Tipos mínimos de la API del reproductor IFrame de YouTube: solo lo que usa Sergiofy.
 // https://developers.google.com/youtube/iframe_api_reference
 
 declare namespace YT {

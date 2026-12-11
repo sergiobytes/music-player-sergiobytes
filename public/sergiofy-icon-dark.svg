@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Sergiofy</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff7a45"/><stop offset="1" stop-color="#ffb347"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="#121214"/>
+  <rect x="1.5" y="1.5" width="509" height="509" rx="114.5" fill="none" stroke="#2e2e36" stroke-width="3"/>
+    <path d="M319.89 133.26A78 78 0 1 0 256 256A78 78 0 1 1 192.11 378.74" fill="none" stroke="url(#g)" stroke-opacity=".28" stroke-width="58" stroke-linecap="round"/>
+    <path d="M319.89 133.26A78 78 0 1 0 256 256A78 78 0 0 1 305.09 394.62" fill="none" stroke="url(#g)" stroke-width="58" stroke-linecap="round"/>
+    <circle cx="305.09" cy="394.62" r="50" fill="#121214"/>
+    <circle cx="305.09" cy="394.62" r="39" fill="url(#g)"/>
+</svg>

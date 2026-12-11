@@ -1,5 +1,5 @@
 // Doble de prueba de la API del reproductor IFrame de YouTube (window.YT).
-// Registra las llamadas que hace Rola y permite simular eventos del reproductor.
+// Registra las llamadas que hace Sergiofy y permite simular eventos del reproductor.
 
 import { vi } from 'vitest'
 
